@@ -97,12 +97,13 @@ pipeline {
 
         stage('Test') {
             environment {
-                NGINX_PORT = '0'   // random free host port, so parallel jobs never clash
+                NGINX_PORT = '0' 
             }
             steps {
                 sh '''
                     set -eu
-                    docker compose -p "$COMPOSE_TEST" up -d --no-build --wait
+                    PROMETHEUS_PORT=19090 GRAFANA_PORT=13000 NGINX_PORT=18080 \
+                        docker compose -p "$COMPOSE_TEST" up -d --no-build --wait
                     for path in users products orders; do
                         echo "GET /api/$path"
                         docker compose -p "$COMPOSE_TEST" exec -T nginx wget -q -O - "http://127.0.0.1/api/$path"

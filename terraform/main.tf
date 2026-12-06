@@ -43,7 +43,7 @@ resource "aws_iam_role" "ec2_ecr_role" {
 
 resource "aws_iam_role_policy_attachment" "ecr_read_only" {
   role       = aws_iam_role.ec2_ecr_role.name
-  policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly"
+  policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryPowerUser"
 }
 
 resource "aws_iam_instance_profile" "ec2_profile" {
@@ -84,6 +84,14 @@ resource "aws_security_group" "app_sg" {
     description = "Prometheus (restricted to approved IP)"
     from_port   = 9090
     to_port     = 9090
+    protocol    = "tcp"
+    cidr_blocks = [var.allowed_ssh_cidr]
+  }
+
+  ingress {
+    description = "Jenkins UI (restricted to approved IP)"
+    from_port   = 8080
+    to_port     = 8080
     protocol    = "tcp"
     cidr_blocks = [var.allowed_ssh_cidr]
   }

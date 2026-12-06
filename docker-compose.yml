@@ -1,0 +1,75 @@
+services:
+  user-service:
+    build: ./services/user-service
+    image: ${REGISTRY:-}user-service:${IMAGE_TAG:-1.0.0}
+    environment:
+      PORT: "3001"
+    expose:
+      - "3001"
+    init: true
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3001/users"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    networks:
+      - app
+
+  product-service:
+    build: ./services/product-service
+    image: ${REGISTRY:-}product-service:${IMAGE_TAG:-1.0.0}
+    environment:
+      PORT: "3002"
+    expose:
+      - "3002"
+    init: true
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3002/products"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    networks:
+      - app
+
+  order-service:
+    build: ./services/order-service
+    image: ${REGISTRY:-}order-service:${IMAGE_TAG:-1.0.0}
+    environment:
+      PORT: "3003"
+    expose:
+      - "3003"
+    init: true
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3003/orders"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    networks:
+      - app
+
+  nginx:
+    image: nginx:1.30-alpine
+    ports:
+      - "${NGINX_PORT:-8080}:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      user-service:
+        condition: service_healthy
+      product-service:
+        condition: service_healthy
+      order-service:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - app
+
+networks:
+  app:
+    driver: bridge

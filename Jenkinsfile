@@ -1,9 +1,4 @@
-// CI/CD pipeline: Checkout -> Validate -> Build -> Tag -> Test -> Push to ECR -> Deploy to EC2 -> Verify
-//
-// Agent requirements: Docker with the Compose plugin, AWS CLI v2, curl, ssh/scp.
-// Jenkins plugins: Pipeline, Git, GitHub (webhook trigger), SSH Agent.
-// AWS access on the agent: an IAM instance role (preferred) or AWS CLI credentials
-// allowed to push to the three ECR repositories.
+
 
 pipeline {
     agent any
@@ -20,14 +15,13 @@ pipeline {
     }
 
     environment {
-        // Deployment settings: edit these values for your AWS account and EC2 host
-        AWS_REGION         = 'ap-south-1'          // AWS region of the ECR repositories
-        AWS_ACCOUNT_ID     = ''                    // AWS account ID that owns the ECR repositories
-        EC2_HOST           = ''                    // Public IP or DNS name of the EC2 host
-        EC2_USER           = 'ubuntu'              // SSH user on the EC2 host
-        SSH_CREDENTIALS_ID = 'ec2-ssh-key'         // Jenkins credential ID (SSH private key) for the EC2 host
-        APP_PORT           = '8080'                // Host port Nginx is published on
-        DEPLOY_BRANCH      = 'main'                // Only this branch is pushed and deployed
+        AWS_REGION         = 'ap-south-1'          
+        AWS_ACCOUNT_ID     = '623609441681'                 
+        EC2_HOST           = '13.206.130.210'                    
+        EC2_USER           = 'ubuntu'              
+        SSH_CREDENTIALS_ID = 'ec2-ssh-key'         
+        APP_PORT           = '80'                
+        DEPLOY_BRANCH      = 'main'                
 
         SERVICES     = 'user-service product-service order-service'
         REMOTE_DIR   = "/home/${EC2_USER}/app"

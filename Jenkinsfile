@@ -180,6 +180,7 @@ if ! docker compose up -d --no-build --wait --remove-orphans; then
     fi
     exit 1
 fi
+docker compose restart nginx
 
 docker image prune -f
 echo "$IMAGE_TAG deployed at $(date -u +%FT%TZ)" >> releases.log

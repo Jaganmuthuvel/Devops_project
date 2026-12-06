@@ -146,9 +146,10 @@ pipeline {
                         SSH_OPTS="-o StrictHostKeyChecking=accept-new -o ConnectTimeout=15"
                         TARGET="$EC2_USER@$EC2_HOST"
 
-                        ssh $SSH_OPTS "$TARGET" "mkdir -p $REMOTE_DIR/nginx"
+                        ssh $SSH_OPTS "$TARGET" "rm -rf $REMOTE_DIR/monitoring && mkdir -p $REMOTE_DIR/nginx"
                         scp $SSH_OPTS docker-compose.yml "$TARGET:$REMOTE_DIR/docker-compose.yml"
                         scp $SSH_OPTS nginx/default.conf "$TARGET:$REMOTE_DIR/nginx/default.conf"
+                        scp -r $SSH_OPTS monitoring "$TARGET:$REMOTE_DIR/"
 
                         # The EC2 host pulls from ECR with its IAM instance role; no keys are copied.
                         ssh $SSH_OPTS "$TARGET" \

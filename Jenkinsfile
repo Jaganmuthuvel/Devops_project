@@ -195,7 +195,7 @@ REMOTE
                     set -eu
                     for path in users products orders; do
                         echo "GET http://$EC2_HOST:$APP_PORT/api/$path"
-                        curl -fsS --retry 5 --retry-delay 3 --retry-all-errors --max-time 10 \
+                        curl -fsS --retry 15 --retry-delay 4 --retry-all-errors --max-time 10 \
                             "http://$EC2_HOST:$APP_PORT/api/$path"
                         echo
                     done
